@@ -18,6 +18,16 @@ After setting everything up, we can now generate random passenger interactions.
 3. Calculate the estimated end time for constraint
 4. Set up constraint to determine actual end time: if end time > flight duration = not able to finish
 5. Apply the interactions to each passenger
+
+Next, we can adapt the generation with errors. 
+- Use a 10% probability of system failure
+- Set up error for 5 minutes before movie ended
+- Ensure it's after start time
+- Create the log
+    - Include error type and severity 
+- Replace user interaction end time with error_time and status with "Quit_Error"
+
+Lastly, we set up the csv files for clean vs unclean data and create the folder to store them 
 ### 01-01-2026
 - Defined static references for ETL pipeline:
     - Flights: flight_id, origin, destination, duration
@@ -30,5 +40,11 @@ After setting everything up, we can now generate random passenger interactions.
     - Calculated estimated end time based on movie duration
     - Applied constraint: end time can't exceed flight duration
     - Set status to "Finished" or "Error" based on constraint
-
+- Defined loop for error data input. 
+    - Used a 10% probability for occurrence
+    - Error timestamp set 5 minutes before movie ended 
+    - Logged error type and severity 
+    - Updated user interaction and status 
+- Created `data/raw/` folder to store output
+- Exported `user_interactions.csv` and `system_logs.csv` to separate clean vs unclean data.
 

@@ -1,5 +1,8 @@
-
 import random
+import csv
+import os
+
+os.makedirs('data/raw', exist_ok=True)
 
 # Define reference data
 flights = [
@@ -32,10 +35,10 @@ for row in range(1, 11):
         seats.append({"seat_id" : seat_id, "class_type" : class_type})
 
 # Generate user data
-user_interaction = []
+user_interactions = []
 interaction_id = 1
 
-for i in range(500): 
+for i in range(5000): 
     flight = random.choice(flights)
     seat = random.choice(seats)
     movie = random.choice(movies)
@@ -52,7 +55,7 @@ for i in range(500):
         end_time = est_end_time
         status = "Finished"
 
-    user_interaction.append({
+    user_interactions.append({
         "interaction_id" : interaction_id,
         "flight_id" : flight["flight_id"],
         "movie_id" : movie["movie_id"],
@@ -63,3 +66,48 @@ for i in range(500):
     })
 
     interaction_id += 1
+
+# System Error Input
+system_logs = []
+log_id = 1
+
+for interaction in user_interactions: 
+    if random.random() < 0.10:
+
+        error_time = interaction["end_time_min"] - 5
+
+        # Ensure error time is after start time
+        if error_time > interaction["start_time_min"]:
+            
+            system_logs.append({
+                "log_id" : log_id,
+                "flight_id" : interaction["flight_id"],
+                "seat_id" : interaction["seat_id"],
+                "timestamp_min" : error_time,
+                "error_code" : random.choice(["BUFFER_TIMEOUT", "NETWORK_ERROR"]),
+                "severity" : random.choice(["HIGH", "CRITICAL"])
+            })
+            log_id += 1
+
+            # Update user interaction
+            interaction["end_time_min"] = error_time
+            interaction["status"] = "Quit_Error"
+
+# Create CSV files
+            
+# Write clean rows to user_interactions.csv
+with open('data/raw/user_interactions.csv', 'w', newline='') as f:
+    writer = csv.DictWriter(f, fieldnames=[
+        'interaction_id', 'flight_id', 'seat_id', 'movie_id', 
+        'start_time_min', 'end_time_min', 'status'
+    ])
+    writer.writeheader()
+    writer.writerows(user_interactions)
+
+# Write unclean rows to system_logs.csv
+with open('data/raw/system_logs.csv', 'w', newline='') as f:
+    writer = csv.DictWriter(f, fieldnames=[
+        'log_id', 'flight_id', 'seat_id', 'timestamp_min', 'error_code', 'severity'
+    ])
+    writer.writeheader()
+    writer.writerows(system_logs)
