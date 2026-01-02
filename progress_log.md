@@ -1,6 +1,8 @@
 # Progress Log
 
 ## Context / Notes
+
+### Extracting the Data
 Before modeling passenger interaction, need to define static variables for foundation.
 - Flight Info: unique id, origin, destination, total flight time
 - Movie Entertainment: title, length, genre
@@ -28,7 +30,17 @@ Next, we can adapt the generation with errors.
 - Replace user interaction end time with error_time and status with "Quit_Error"
 
 Lastly, we set up the csv files for clean vs unclean data and create the folder to store them 
-### 01-01-2026
+
+### Transforming the Data
+After extracting the data, we can use pandas left join to merge the two CSV files:
+- Join based on `flight_id` and `seat_id` 
+- Filter rows to keep either:
+    - Interactions with no errors (`NaN` timestamp)
+        - Keeping `NaN` for interactions with no errors prevents selecting "zero-error" rows when determining the closest error
+    - Errors occuring within 5 minutes of interaction end time
+- Compute the time difference where the closest error to interaction comes first
+- Group by `interaction_id` and keep the first row as closest for one to one mapping between interaction and error.
+## 01-01-2026
 - Defined static references for ETL pipeline:
     - Flights: flight_id, origin, destination, duration
     - Movies: content_id, title, genre, duration
