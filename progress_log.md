@@ -31,7 +31,7 @@ Next, we can adapt the generation with errors.
 
 Lastly, we set up the csv files for clean vs unclean data and create the folder to store them 
 
-### Transforming the Data
+### Transforming and Loading the Data
 After extracting the data, we can use pandas left join to merge the two CSV files:
 - Join based on `flight_id` and `seat_id` 
 - Filter rows to keep either:
@@ -40,6 +40,7 @@ After extracting the data, we can use pandas left join to merge the two CSV file
     - Errors occuring within 5 minutes of interaction end time
 - Compute the time difference where the closest error to interaction comes first
 - Group by `interaction_id` and keep the first row as closest for one to one mapping between interaction and error.
+- Export to csv for ready to load use
 ## 01-01-2026
 - Defined static references for ETL pipeline:
     - Flights: flight_id, origin, destination, duration
@@ -59,4 +60,6 @@ After extracting the data, we can use pandas left join to merge the two CSV file
     - Updated user interaction and status 
 - Created `data/raw/` folder to store output
 - Exported `user_interactions.csv` and `system_logs.csv` to separate clean vs unclean data.
+
+
 

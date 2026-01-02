@@ -1,3 +1,16 @@
+'''
+In-Flight Entertainment (IFE) Data Generator (Extract Phase)
+
+This script simulates the 'Extraction' phase of an ETL pipeline by generating synthetic raw data for an IFE system. 
+It creates two separate datasets to store user behavior vs system logs:
+1. User Interactions: Passenger viewing behavior (movies watched, start/end times).
+2. System Logs: Hardware error logs (timeouts, network failtures).
+
+Output:
+    - data/raw/user_interactions.csv
+    - data/raw/system_logs.csv
+'''
+
 import random
 import csv
 import os
@@ -28,7 +41,6 @@ movies = [
 ]
 
 seats = []
-
 for row in range(1, 11): 
     for col in ['A', 'B', 'C', 'D', 'E']:
         seat_id = f"{row}{col}"
@@ -75,11 +87,13 @@ log_id = 1
 for interaction in user_interactions: 
     if random.random() < 0.10:
 
+        # The crash happens 5 minutes before the movie ends
         error_time = interaction["end_time_min"] - 5
 
         # Ensure error time is after start time
         if error_time > interaction["start_time_min"]:
             
+            # Create log entry
             system_logs.append({
                 "log_id" : log_id,
                 "flight_id" : interaction["flight_id"],
