@@ -1,6 +1,7 @@
 # Progress Log
 
-## Context / Notes
+This progress log captures the reasoning, design decision, and intent behind each stage of development, organized by the days they were completed.
+## Design Overview
 
 ### Extracting the Data
 Before modeling passenger interaction, need to define static variables for foundation.
@@ -41,18 +42,19 @@ After extracting the data, we can use pandas left join to merge the two CSV file
 - Compute the time difference where the closest error to interaction comes first
 - Group by `interaction_id` and keep the first row as closest for one to one mapping between interaction and error.
 - Export to csv for ready to load use
+
 ## 01-01-2026
 - Defined static references for ETL pipeline:
-    - Flights: flight_id, origin, destination, duration
-    - Movies: content_id, title, genre, duration
-    - Seats: seat_id, class_type (Business/Economy)
+    - Flights: `flight_id`, `origin`, `destination`, `duration`
+    - Movies: `movie_id`, `title`, `genre`, `duration`
+    - Seats: `seat_id`, `class_type` (Business/Economy)
 - Seats generated programmatically for rows 1-10 and columns A-E
 - Defined dynamic variables and loop for generating passenger interactions
     - Assigned random flight, seat, and movie for each passenger
     - Generated random start time limited to first half of flight
     - Calculated estimated end time based on movie duration
     - Applied constraint: end time can't exceed flight duration
-    - Set status to "Finished" or "Error" based on constraint
+    - Set `status` to "Finished" or "Error" based on constraint
 - Defined loop for error data input. 
     - Used a 10% probability for occurrence
     - Error timestamp set 5 minutes before movie ended 
@@ -60,6 +62,14 @@ After extracting the data, we can use pandas left join to merge the two CSV file
     - Updated user interaction and status 
 - Created `data/raw/` folder to store output
 - Exported `user_interactions.csv` and `system_logs.csv` to separate clean vs unclean data.
+
+## 01-02-2026
+- Implemented ETL transform step using pandas
+    - Joined `user_interactions` and `system_logs` on `flight_id` and `seat_id`
+    - Applied time-window filtering to keep errors within 5 minutes of interaction end
+    - Preserved `NaN` timestamps for clean interactions to avoid false error selection
+    - Resolved multiple-error cases by selecting the closest log per interaction
+- Exported finalized dataset to `data/processed` for downstream loading
 
 
 
